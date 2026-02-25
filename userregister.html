@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin & Shopkeeper Registration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px;
+            background: #f5f5f5;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-button:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .form-content {
+            padding: 30px;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-weight: 400;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-submit {
+            background: #667eea;
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .btn-submit:hover {
+            background: #5a67d8;
+        }
+
+        .btn-reset {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-reset:hover {
+            background: #e0e0e0;
+        }
+
+        .login-text {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .login-text a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-text a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .form-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🏛️ Registration</h1>
+        <p>Register as Admin or Shopkeeper</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-button active" onclick="showTab('admin')">👨‍💼 Admin</button>
+        <button class="tab-button" onclick="showTab('shopkeeper')">🏪 Shopkeeper</button>
+    </div>
+
+    <div class="form-content">
+        <!-- Admin Registration Form -->
+        <div id="admin" class="tab-pane active">
+            <form id="adminForm" onsubmit="registerAdmin(event)">
+                <div class="form-section-title">Personal Information</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="adminFirstName">First Name:</label>
+                        <input type="text" id="adminFirstName" name="firstName" placeholder="First Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="adminLastName">Last Name:</label>
+                        <input type="text" id="adminLastName" name="lastName" placeholder="Last Name" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminEmail">Email Address:</label>
+                    <input type="email" id="adminEmail" name="email" placeholder="admin@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminPhone">Phone Number:</label>
+                    <input type="tel" id="adminPhone" name="phone" placeholder="10-digit phone number" pattern="[0-9]{10}" required>
+                </div>
+
+                <div class="form-section-title">Department & Access</div>
+
+                <div class="form-group">
+                    <label for="adminDepartment">Department:</label>
+                    <select id="adminDepartment" name="department" required>
+                        <option value="">-- Select Department --</option>
+                        <option value="system">System Administration</option>
+                        <option value="user">User Management</option>
+                        <option value="shop">Shop Management</option>
+                        <option value="report">Reporting & Analytics</option>
+                        <option value="support">Support & Maintenance</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminAccessLevel">Access Level:</label>
+                    <select id="adminAccessLevel" name="accessLevel" required>
+                        <option value="">-- Select Access Level --</option>
+                        <option value="super">Super Admin</option>
+                        <option value="admin">Admin</option>
+                        <option value="supervisor">Supervisor</option>
+                    </select>
+                </div>
+
+                <div class="form-section-title">Account Information</div>
+
+                <div class="form-group">
+                    <label for="adminUsername">Username:</label>
+                    <input type="text" id="adminUsername" name="username" placeholder="Choose a username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminPassword">Password:</label>
+                    <input type="password" id="adminPassword" name="password" placeholder="Enter a strong password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="adminConfirmPassword">Confirm Password:</label>
+                    <input type="password" id="adminConfirmPassword" name="confirmPassword" placeholder="Confirm your password" required>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="adminTerms" name="terms" required>
+                    <label for="adminTerms">I agree to the Terms & Conditions</label>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-submit">Register as Admin</button>
+                    <button type="reset" class="btn btn-reset">Clear Form</button>
+                </div>
+
+                <p class="login-text">
+                    Already have an account? <a href="login.html">Login here</a>
+                </p>
+            </form>
+        </div>
+
+        <!-- Shopkeeper Registration Form -->
+        <div id="shopkeeper" class="tab-pane">
+            <form id="shopkeeperForm" onsubmit="registerShopkeeper(event)">
+                <div class="form-section-title">Owner Information</div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="shopkeeperFirstName">First Name:</label>
+                        <input type="text" id="shopkeeperFirstName" name="firstName" placeholder="First Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="shopkeeperLastName">Last Name:</label>
+                        <input type="text" id="shopkeeperLastName" name="lastName" placeholder="Last Name" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="shopkeeperEmail">Email Address:</label>
+                    <input type="email" id="shopkeeperEmail" name="email" placeholder="shopkeeper@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="shopkeeperPhone">Phone Number:</label>
+                    <input type="tel" id="shopkeeperPhone" name="phone" placeholder="10-digit phone number" pattern="[0-9]{10}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="aadhar">Aadhar Number:</label>
+                    <input type="text" id="aadhar" name="aadhar" placeholder="12-digit Aadhar number" pattern="[0-9]{12}" required>
+                </div>
+
+                <div class="form-section-title">Shop Information</div>
+
+                <div class="form-group">
+                    <label for="shopName">Shop Name:</label>
+                    <input type="text" id="shopName" name="shopName" placeholder="Enter shop name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="shopId">Shop ID:</label>
+                    <input type="text" id="shopId" name="shopId" placeholder="Unique shop ID" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="shopCity">City:</label>
+                        <input type="text" id="shopCity" name="city" placeholder="City" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="shopState">State:</label>
+                        <input type="text" id="shopState" name="state" placeholder="State" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="shopZipcode">Pin Code:</label>
+                        <input type="text" id="shopZipcode" name="zipcode" placeholder="Pin Code" pattern="[0-9]{6}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="shopLocation">Location Area:</label>
+                        <input type="text" id="shopLocation" name="location" placeholder="Location/Area name" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="shopAddress">Shop Address:</label>
+                    <textarea id="shopAddress" name="address" placeholder="Enter complete shop address" rows="3" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="shopOpenTime">Opening Time:</label>
+                        <input type="time" id="shopOpenTime" name="openTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="shopCloseTime">Closing Time:</label>
+                        <input type="time" id="shopCloseTime" name="closeTime" required>
+                    </div>
+                </div>
+
+                <div class="form-section-title">Account Information</div>
+
+                <div class="form-group">
+                    <label for="shopkeeperUsername">Username:</label>
+                    <input type="text" id="shopkeeperUsername" name="username" placeholder="Choose a username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="shopkeeperPassword">Password:</label>
+                    <input type="password" id="shopkeeperPassword" name="password" placeholder="Enter a strong password" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="shopkeeperConfirmPassword">Confirm Password:</label>
+                    <input type="password" id="shopkeeperConfirmPassword" name="confirmPassword" placeholder="Confirm your password" required>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="shopkeeperTerms" name="terms" required>
+                    <label for="shopkeeperTerms">I agree to the Terms & Conditions</label>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-submit">Register as Shopkeeper</button>
+                    <button type="reset" class="btn btn-reset">Clear Form</button>
+                </div>
+
+                <p class="login-text">
+                    Already have an account? <a href="login.html">Login here</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTab(tabName) {
+        // Hide all tab panes
+        const panes = document.querySelectorAll('.tab-pane');
+        panes.forEach(pane => pane.classList.remove('active'));
+
+        // Remove active class from all buttons
+        const buttons = document.querySelectorAll('.tab-button');
+        buttons.forEach(btn => btn.classList.remove('active'));
+
+        // Show selected tab pane
+        document.getElementById(tabName).classList.add('active');
+
+        // Add active class to clicked button
+        event.target.classList.add('active');
+    }
+
+    function registerAdmin(e) {
+        e.preventDefault();
+
+        const formData = {
+            role: 'admin',
+            firstName: document.getElementById('adminFirstName').value,
+            lastName: document.getElementById('adminLastName').value,
+            email: document.getElementById('adminEmail').value,
+            phone: document.getElementById('adminPhone').value,
+            department: document.getElementById('adminDepartment').value,
+            accessLevel: document.getElementById('adminAccessLevel').value,
+            username: document.getElementById('adminUsername').value,
+            password: document.getElementById('adminPassword').value
+        };
+
+        // Validate passwords match
+        if (document.getElementById('adminPassword').value !== document.getElementById('adminConfirmPassword').value) {
+            alert('Passwords do not match!');
+            return;
+        }
+
+        // Store in localStorage
+        localStorage.setItem('currentUser', JSON.stringify(formData));
+        localStorage.setItem('userRole', 'admin');
+
+        alert('Admin registered successfully!');
+        window.location.href = 'admin-dashboard.html';
+    }
+
+    function registerShopkeeper(e) {
+        e.preventDefault();
+
+        const formData = {
+            role: 'shopkeeper',
+            firstName: document.getElementById('shopkeeperFirstName').value,
+            lastName: document.getElementById('shopkeeperLastName').value,
+            email: document.getElementById('shopkeeperEmail').value,
+            phone: document.getElementById('shopkeeperPhone').value,
+            aadhar: document.getElementById('aadhar').value,
+            shopName: document.getElementById('shopName').value,
+            shopId: document.getElementById('shopId').value,
+            city: document.getElementById('shopCity').value,
+            state: document.getElementById('shopState').value,
+            zipcode: document.getElementById('shopZipcode').value,
+            shopLocation: document.getElementById('shopLocation').value,
+            address: document.getElementById('shopAddress').value,
+            openTime: document.getElementById('shopOpenTime').value,
+            closeTime: document.getElementById('shopCloseTime').value,
+            username: document.getElementById('shopkeeperUsername').value,
+            password: document.getElementById('shopkeeperPassword').value
+        };
+
+        // Validate passwords match
+        if (document.getElementById('shopkeeperPassword').value !== document.getElementById('shopkeeperConfirmPassword').value) {
+            alert('Passwords do not match!');
+            return;
+        }
+
+        // Store in localStorage
+        localStorage.setItem('currentUser', JSON.stringify(formData));
+        localStorage.setItem('userRole', 'shopkeeper');
+
+        alert('Shopkeeper registered successfully!');
+        window.location.href = 'shopkeeper-dashboard.html';
+    }
+</script>
+
+</body>
+</html>
+</style>

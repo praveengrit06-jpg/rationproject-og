@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Queue - Ration Shop Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .login-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .login-content {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.2);
+        }
+
+        .role-section {
+            margin: 30px 0;
+        }
+
+        .role-title {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .role-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .role-btn {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .role-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .role-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .role-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        .error-msg {
+            color: #d9534f;
+            font-size: 14px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background: #f8d7da;
+            border-radius: 5px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .role-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .login-header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-header">
+        <h1>🏪 Virtual Queue System</h1>
+        <p>Public Distribution System - Ration Shop</p>
+    </div>
+
+    <div class="login-content">
+        <div class="error-msg" id="errorMsg"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Username:</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+            </div>
+
+            <div class="role-section">
+                <div class="role-title">Select Your Role:</div>
+                <div class="role-buttons">
+                    <button type="button" class="role-btn active" data-role="citizen">
+                        <div class="role-icon">👤</div>
+                        Citizen
+                    </button>
+                    <button type="button" class="role-btn" data-role="shopkeeper">
+                        <div class="role-icon">🏬</div>
+                        Shopkeeper
+                    </button>
+                    <button type="button" class="role-btn" data-role="admin">
+                        <div class="role-icon">👨‍💼</div>
+                        Admin
+                    </button>
+                </div>
+            </div>
+
+            <input type="hidden" id="selectedRole" value="citizen">
+
+            <button type="submit" class="btn-login">Login</button>
+
+            <div class="register-link">
+                Don't have an account? <a href="userregister.html">Register here</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Role selection
+    document.querySelectorAll('.role-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            document.getElementById('selectedRole').value = this.getAttribute('data-role');
+        });
+    });
+
+    // Login form submission
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const role = document.getElementById('selectedRole').value;
+        const errorMsg = document.getElementById('errorMsg');
+
+        // Get users from localStorage
+        const users = JSON.parse(localStorage.getItem('rationUsers')) || [];
+        
+        // Find user by username and password
+        const user = users.find(u => u.username === username && u.password === password);
+
+        if (!user) {
+            errorMsg.textContent = 'Invalid username or password!';
+            errorMsg.style.display = 'block';
+            return;
+        }
+
+        // Store current user and role
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        localStorage.setItem('userRole', role);
+
+        // Redirect based on role
+        const pages = {
+            'citizen': 'citizen-dashboard.html',
+            'shopkeeper': 'shopkeeper-dashboard.html',
+            'admin': 'admin-dashboard.html'
+        };
+
+        window.location.href = pages[role];
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Ration System Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .navbar h1 {
+            font-size: 24px;
+        }
+
+        .navbar-right {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .user-info {
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .welcome-card h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-top: 4px solid #667eea;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #5a67d8;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .info-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .info-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 700px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.2);
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .admin-table th {
+            background: #f9f9f9;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 5px;
+        }
+
+        .edit-btn, .delete-btn, .approve-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .edit-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .approve-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .admin-table {
+                font-size: 12px;
+            }
+
+            .admin-table th,
+            .admin-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="navbar">
+    <h1>⚙️ Admin Dashboard</h1>
+    <div class="navbar-right">
+        <div class="user-info" id="userInfo">Welcome!</div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="welcome-card">
+        <h2>Welcome to Admin Control Panel</h2>
+        <p>Manage all system operations, users, and generate reports for the virtual ration queue system.</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Users</div>
+            <div class="stat-number" id="totalUsers">1,245</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Active Shops</div>
+            <div class="stat-number" id="activeShops">48</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending Approvals</div>
+            <div class="stat-number" id="pendingApprovals">12</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Today's Transactions</div>
+            <div class="stat-number" id="dailyTransactions">356</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <div class="card-icon">👥</div>
+            <h3>Manage Users</h3>
+            <p>Add, edit, and remove user accounts from the system</p>
+            <button class="btn" onclick="openUsersModal()">Manage Users</button>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🏪</div>
+            <h3>Manage Shops</h3>
+            <p>Register and manage ration shop details</p>
+            <button class="btn" onclick="openShopsModal()">Manage Shops</button>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">✅</div>
+            <h3>Approvals</h3>
+            <p>Review and approve pending registrations</p>
+            <button class="btn" onclick="openApprovalsModal()">View Approvals</button>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📊</div>
+            <h3>System Reports</h3>
+            <p>Generate comprehensive system analytics and reports</p>
+            <button class="btn" onclick="openReportsModal()">View Reports</button>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">⚙️</div>
+            <h3>System Settings</h3>
+            <p>Configure system parameters and policies</p>
+            <button class="btn" onclick="openSettingsModal()">Settings</button>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">📢</div>
+            <h3>Announcements</h3>
+            <p>Send announcements to all system users</p>
+            <button class="btn" onclick="openAnnouncementsModal()">Manage</button>
+        </div>
+
+        <div class="card">
+            <div class="card-icon">🔔</div>
+            <h3>Booking Notifications</h3>
+            <p>Monitor all token approvals and rejections sent to citizens</p>
+            <button class="btn" onclick="openNotificationMonitorModal()">Monitor</button>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="info-section">
+            <h3>Admin Profile</h3>
+            <div class="info-item">
+                <span class="info-label">Name:</span>
+                <span class="info-value" id="displayName">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Email:</span>
+                <span class="info-value" id="displayEmail">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Phone:</span>
+                <span class="info-value" id="displayPhone">-</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Admin Level:</span>
+                <span class="info-value" id="adminLevel">Super Admin</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Last Login:</span>
+                <span class="info-value" id="lastLogin">Today at 10:30 AM</span>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>System Status</h3>
+            <div class="info-item">
+                <span class="info-label">System Status:</span>
+                <span class="info-value"><span class="status-badge status-active">Online</span></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Database:</span>
+                <span class="info-value"><span class="status-badge status-active">Connected</span></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">API Server:</span>
+                <span class="info-value"><span class="status-badge status-active">Running</span></span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Last Backup:</span>
+                <span class="info-value">2 hours ago</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Manage Users Modal -->
+<div id="usersModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Manage Users</h2>
+            <button class="close-btn" onclick="closeModal('usersModal')">&times;</button>
+        </div>
+        <button class="btn" onclick="openAddUserForm()" style="margin-bottom: 20px;">+ Add New User</button>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="usersList">
+                <tr>
+                    <td>#U001</td>
+                    <td>Rajesh Kumar</td>
+                    <td>rajesh@email.com</td>
+                    <td>Citizen</td>
+                    <td><span class="status-badge status-active">Active</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="edit-btn" onclick="editUser('U001')">Edit</button>
+                            <button class="delete-btn" onclick="deleteUser('U001')">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#U002</td>
+                    <td>Priya Singh</td>
+                    <td>priya@email.com</td>
+                    <td>Citizen</td>
+                    <td><span class="status-badge status-active">Active</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="edit-btn" onclick="editUser('U002')">Edit</button>
+                            <button class="delete-btn" onclick="deleteUser('U002')">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#U003</td>
+                    <td>Amit Patel</td>
+                    <td>amit@email.com</td>
+                    <td>Shopkeeper</td>
+                    <td><span class="status-badge status-active">Active</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="edit-btn" onclick="editUser('U003')">Edit</button>
+                            <button class="delete-btn" onclick="deleteUser('U003')">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Manage Shops Modal -->
+<div id="shopsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Manage Shops</h2>
+            <button class="close-btn" onclick="closeModal('shopsModal')">&times;</button>
+        </div>
+        <button class="btn" onclick="openAddShopForm()" style="margin-bottom: 20px;">+ Register New Shop</button>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Shop ID</th>
+                    <th>Shop Name</th>
+                    <th>Location</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="shopsList">
+                <tr>
+                    <td>#S001</td>
+                    <td>Main Ration Shop</td>
+                    <td>City Center</td>
+                    <td>Vijay Sharma</td>
+                    <td><span class="status-badge status-active">Active</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="edit-btn" onclick="editShop('S001')">Edit</button>
+                            <button class="delete-btn" onclick="deleteShop('S001')">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#S002</td>
+                    <td>West Zone Shop</td>
+                    <td>West District</td>
+                    <td>Suresh Kumar</td>
+                    <td><span class="status-badge status-active">Active</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="edit-btn" onclick="editShop('S002')">Edit</button>
+                            <button class="delete-btn" onclick="deleteShop('S002')">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Approvals Modal -->
+<div id="approvalsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Pending Approvals</h2>
+            <button class="close-btn" onclick="closeModal('approvalsModal')">&times;</button>
+        </div>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="approvalsList">
+                <tr>
+                    <td>#R001</td>
+                    <td>Neha Verma</td>
+                    <td>Citizen Registration</td>
+                    <td>2026-02-08</td>
+                    <td><span class="status-badge status-pending">Pending</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="approve-btn" onclick="approveRequest('R001')">Approve</button>
+                            <button class="delete-btn" onclick="rejectRequest('R001')">Reject</button>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>#R002</td>
+                    <td>Rahul Singh Shop</td>
+                    <td>Shop Registration</td>
+                    <td>2026-02-07</td>
+                    <td><span class="status-badge status-pending">Pending</span></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="approve-btn" onclick="approveRequest('R002')">Approve</button>
+                            <button class="delete-btn" onclick="rejectRequest('R002')">Reject</button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Reports Modal -->
+<div id="reportsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>System Reports</h2>
+            <button class="close-btn" onclick="closeModal('reportsModal')">&times;</button>
+        </div>
+
+        <div class="form-group">
+            <label for="reportType">Select Report Type:</label>
+            <select id="reportType">
+                <option value="">-- Choose Report --</option>
+                <option value="users">User Analytics</option>
+                <option value="shops">Shop Performance</option>
+                <option value="transactions">Transaction Report</option>
+                <option value="inventory">Inventory Report</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="reportPeriod">Report Period:</label>
+            <select id="reportPeriod">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+            </select>
+        </div>
+
+        <button class="btn" onclick="generateReport()" style="width: 100%; margin-bottom: 20px;">Generate Report</button>
+
+        <div style="background: #f9f9f9; padding: 15px; border-radius: 5px;">
+            <h4 style="color: #667eea; margin-bottom: 10px;">Recent Reports</h4>
+            <ul style="list-style: none; color: #666;">
+                <li style="padding: 8px 0; border-bottom: 1px solid #eee;">📄 User Analytics - Feb 2026 <button class="edit-btn" style="float: right; padding: 4px 8px;">Download</button></li>
+                <li style="padding: 8px 0; border-bottom: 1px solid #eee;">📄 Shop Performance - Jan 2026 <button class="edit-btn" style="float: right; padding: 4px 8px;">Download</button></li>
+                <li style="padding: 8px 0;">📄 Transaction Report - Feb 2026 <button class="edit-btn" style="float: right; padding: 4px 8px;">Download</button></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Notifications Monitor Modal -->
+<div id="notificationMonitorModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>🔔 Booking Notifications Monitor</h2>
+            <button class="close-btn" onclick="closeModal('notificationMonitorModal')">&times;</button>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <button class="btn" onclick="loadNotificationMonitor()" style="width: 100%;">Refresh Notifications</button>
+        </div>
+
+        <div id="notificationMonitorList" style="max-height: 600px; overflow-y: auto;">
+            <!-- Notifications will be loaded here dynamically -->
+        </div>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settingsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>System Settings</h2>
+            <button class="close-btn" onclick="closeModal('settingsModal')">&times;</button>
+        </div>
+
+        <form onsubmit="saveSettings(event)">
+            <div class="form-group">
+                <label for="systemName">System Name:</label>
+                <input type="text" id="systemName" value="Virtual Ration Queue System" required>
+            </div>
+
+            <div class="form-group">
+                <label for="slotDuration">Slot Duration (Minutes):</label>
+                <input type="number" id="slotDuration" value="60" min="15" required>
+            </div>
+
+            <div class="form-group">
+                <label for="maxSlotsPerDay">Max Slots Per Day:</label>
+                <input type="number" id="maxSlotsPerDay" value="50" min="10" required>
+            </div>
+
+            <div class="form-group">
+                <label for="maintenanceMode">Maintenance Mode:</label>
+                <select id="maintenanceMode">
+                    <option value="off">Off</option>
+                    <option value="on">On</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="systemMessage">System Message:</label>
+                <textarea id="systemMessage" rows="4" placeholder="Enter any important message to display to users..."></textarea>
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%;">Save Settings</button>
+        </form>
+    </div>
+</div>
+
+<!-- Announcements Modal -->
+<div id="announcementsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Manage Announcements</h2>
+            <button class="close-btn" onclick="closeModal('announcementsModal')">&times;</button>
+        </div>
+
+        <form onsubmit="addAnnouncement(event)">
+            <div class="form-group">
+                <label for="announcementTitle">Title:</label>
+                <input type="text" id="announcementTitle" placeholder="Announcement title" required>
+            </div>
+
+            <div class="form-group">
+                <label for="announcementText">Message:</label>
+                <textarea id="announcementText" rows="4" placeholder="Enter announcement message..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="announcementTarget">Target Audience:</label>
+                <select id="announcementTarget" required>
+                    <option value="">-- Select --</option>
+                    <option value="all">All Users</option>
+                    <option value="citizens">Citizens Only</option>
+                    <option value="shopkeepers">Shopkeepers Only</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%; margin-bottom: 20px;">Post Announcement</button>
+        </form>
+
+        <h3 style="color: #667eea; border-bottom: 2px solid #667eea; padding-bottom: 10px; margin-bottom: 15px;">Active Announcements</h3>
+        <div style="max-height: 300px; overflow-y: auto;">
+            <div style="background: #f0f7ff; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #667eea;">
+                <strong>System Maintenance</strong><br>
+                <span style="color: #666; font-size: 13px;">System will be under maintenance on Feb 15, 2026. Please plan accordingly.</span>
+                <div style="margin-top: 8px; font-size: 12px; color: #999;">Posted: Feb 10, 2026</div>
+            </div>
+
+            <div style="background: #fff3cd; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 4px solid #ffc107;">
+                <strong>New Slot Booking System</strong><br>
+                <span style="color: #666; font-size: 13px;">We have improved our slot booking system with new features.</span>
+                <div style="margin-top: 8px; font-size: 12px; color: #999;">Posted: Feb 08, 2026</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load admin data
+    window.addEventListener('load', function() {
+        const user = JSON.parse(localStorage.getItem('currentUser'));
+        if (!user || user.role !== 'admin') {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        // Display admin info
+        document.getElementById('userInfo').textContent = `Welcome, ${user.firstName}!`;
+        document.getElementById('displayName').textContent = `${user.firstName} ${user.lastName}`;
+        document.getElementById('displayEmail').textContent = user.email;
+        document.getElementById('displayPhone').textContent = user.phone;
+    });
+
+    function openUsersModal() {
+        document.getElementById('usersModal').classList.add('show');
+    }
+
+    function openShopsModal() {
+        document.getElementById('shopsModal').classList.add('show');
+    }
+
+    function openApprovalsModal() {
+        document.getElementById('approvalsModal').classList.add('show');
+    }
+
+    function openReportsModal() {
+        document.getElementById('reportsModal').classList.add('show');
+    }
+
+    function openSettingsModal() {
+        document.getElementById('settingsModal').classList.add('show');
+    }
+
+    function openAnnouncementsModal() {
+        document.getElementById('announcementsModal').classList.add('show');
+    }
+
+    function openNotificationMonitorModal() {
+        document.getElementById('notificationMonitorModal').classList.add('show');
+        loadNotificationMonitor();
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('show');
+    }
+
+    function loadNotificationMonitor() {
+        const monitorList = document.getElementById('notificationMonitorList');
+        const adminNotifications = JSON.parse(localStorage.getItem('adminNotifications') || '[]');
+
+        if (adminNotifications.length === 0) {
+            monitorList.innerHTML = '<div style="background: #f0f7ff; padding: 20px; text-align: center; border-radius: 5px; color: #666;">No booking notifications yet</div>';
+            return;
+        }
+
+        // Sort by latest first
+        adminNotifications.reverse();
+
+        monitorList.innerHTML = adminNotifications.map((notif, index) => `
+            <div style="background: ${notif.type === 'APPROVED' ? '#d4edda' : '#f8d7da'}; padding: 15px; margin-bottom: 15px; border-radius: 5px; border-left: 4px solid ${notif.type === 'APPROVED' ? '#28a745' : '#dc3545'};">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <div>
+                        <strong style="color: #333; font-size: 14px;">
+                            ${notif.type === 'APPROVED' ? '✅ APPROVED' : '❌ REJECTED'}
+                        </strong>
+                        <span style="color: #666; font-size: 12px; margin-left: 10px;">${notif.timestamp}</span>
+                    </div>
+                    <span style="background: ${notif.type === 'APPROVED' ? '#28a745' : '#dc3545'}; color: white; padding: 5px 10px; border-radius: 3px; font-size: 11px; font-weight: bold;">Token: ${notif.tokenId}</span>
+                </div>
+                
+                <div style="color: #333; font-size: 13px; background: rgba(255,255,255,0.5); padding: 10px; border-radius: 3px;">
+                    <div style="margin-bottom: 8px;">
+                        <strong>Citizen:</strong> ${notif.citizenName}
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <strong>Phone:</strong> <span style="background: #fff; padding: 2px 8px; border-radius: 2px;">${notif.phone}</span>
+                    </div>
+                    <div>
+                        <strong>Shopkeeper:</strong> ${notif.shopkeeper}
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openAddUserForm() {
+        alert('Add User form would open here');
+    }
+
+    function openAddShopForm() {
+        alert('Add Shop form would open here');
+    }
+
+    function editUser(userId) {
+        alert('Edit form for user ' + userId + ' would open here');
+    }
+
+    function deleteUser(userId) {
+        if (confirm('Are you sure you want to delete this user?')) {
+            alert('User ' + userId + ' deleted successfully!');
+        }
+    }
+
+    function editShop(shopId) {
+        alert('Edit form for shop ' + shopId + ' would open here');
+    }
+
+    function deleteShop(shopId) {
+        if (confirm('Are you sure you want to delete this shop?')) {
+            alert('Shop ' + shopId + ' deleted successfully!');
+        }
+    }
+
+    function approveRequest(requestId) {
+        if (confirm('Approve this request?')) {
+            alert('Request ' + requestId + ' approved!');
+        }
+    }
+
+    function rejectRequest(requestId) {
+        if (confirm('Reject this request?')) {
+            alert('Request ' + requestId + ' rejected!');
+        }
+    }
+
+    function generateReport() {
+        const reportType = document.getElementById('reportType').value;
+        const reportPeriod = document.getElementById('reportPeriod').value;
+        if (reportType && reportPeriod) {
+            alert('Generating ' + reportPeriod + ' ' + reportType + ' report...');
+        } else {
+            alert('Please select both report type and period!');
+        }
+    }
+
+    function saveSettings(event) {
+        event.preventDefault();
+        alert('Settings saved successfully!');
+    }
+
+    function addAnnouncement(event) {
+        event.preventDefault();
+        const title = document.getElementById('announcementTitle').value;
+        const target = document.getElementById('announcementTarget').value;
+        alert('Announcement "' + title + '" posted to ' + target + '!');
+        event.target.reset();
+    }
+
+    function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('userRole');
+            window.location.href = 'login.html';
+        }
+    }
+
+    function clearAllData() {
+        if (confirm('⚠️ WARNING!\n\nThis will DELETE ALL saved data:\n- User registrations\n- Booking notifications\n- Admin notifications\n- All settings\n\nContinue?')) {
+            // Clear all localStorage data
+            localStorage.clear();
+            alert('✅ All data cleared successfully!');
+            window.location.href = 'login.html';
+        }
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modals = document.querySelectorAll('.modal');
+        modals.forEach(modal => {
+            if (event.target === modal) {
+                modal.classList.remove('show');
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
