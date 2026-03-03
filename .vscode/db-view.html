@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DB Viewer</title>
+  <style>
+    body{font-family:Segoe UI,Arial;background:#f6f7fb;color:#222;padding:20px}
+    h1{color:#334}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .card{background:#fff;border-radius:8px;padding:16px;box-shadow:0 6px 18px rgba(30,30,60,0.06)}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+    th{background:#f3f6ff;color:#334}
+    .controls{margin-bottom:12px;display:flex;gap:8px}
+    button{padding:8px 12px;border-radius:6px;border:1px solid #ccd;cursor:pointer;background:#667eea;color:#fff}
+    pre{white-space:pre-wrap;background:#f9fafb;padding:10px;border-radius:6px;border:1px solid #eee}
+  </style>
+</head>
+<body>
+  <h1>Database Viewer</h1>
+  <p>Shows shops and token events from the server (or falls back to localStorage).</p>
+
+  <div class="controls">
+    <button id="refreshBtn">Refresh (API)</button>
+    <button id="localBtn">Show Local Storage</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Shops</h3>
+      <div id="shopsArea">Loading...</div>
+    </div>
+
+    <div class="card">
+      <h3>Token Events / Notifications</h3>
+      <div id="tokensArea">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    async function fetchJson(url){
+      const resp = await fetch(url, {cache:'no-store'});
+      if(!resp.ok) throw new Error('HTTP '+resp.status);
+      return resp.json();
+    }
+
+    async function loadFromApi(){
+      const shopsEl = document.getElementById('shopsArea');
+      const tokensEl = document.getElementById('tokensArea');
+      shopsEl.textContent = 'Loading from API...';
+      tokensEl.textContent = 'Loading from API...';
+      try{
+        const shops = await fetchJson('/api/shops');
+        shopsEl.innerHTML = renderShops(shops);
+      }catch(err){
+        shopsEl.innerHTML = '<div style="color:#a33">API not available: '+err.message+'</div>';
+      }
+
+      try{
+        const events = await fetchJson('/api/admin/notifications');
+        tokensEl.innerHTML = renderTokens(events);
+      }catch(err){
+        tokensEl.innerHTML = '<div style="color:#a33">API not available: '+err.message+'</div>';
+      }
+    }
+
+    function renderShops(shops){
+      if(!shops || shops.length===0) return '<div style="color:#666">No shops</div>';
+      let html = '<table><thead><tr><th>ID</th><th>Name</th><th>Owner</th><th>Phone</th><th>Open - Close</th></tr></thead><tbody>';
+      shops.forEach(s=>{
+        html += `<tr><td>${s.id}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.owner)}</td><td>${escapeHtml(s.phone)}</td><td>${escapeHtml(s.open_time||s.openTime||'-')} - ${escapeHtml(s.close_time||s.closeTime||'-')}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      return html;
+    }
+
+    function renderTokens(tokens){
+      if(!tokens || tokens.length===0) return '<div style="color:#666">No token events</div>';
+      let html = '<table><thead><tr><th>ID</th><th>Token</th><th>Shop ID</th><th>Citizen</th><th>Phone</th><th>Status</th><th>Created</th></tr></thead><tbody>';
+      tokens.forEach(t=>{
+        html += `<tr><td>${t.id||''}</td><td>${escapeHtml(t.token_code||t.tokenId||'')}</td><td>${escapeHtml(t.shop_id||t.shopId||'')}</td><td>${escapeHtml(t.citizenName||t.citizen_name||t.citizen)}</td><td>${escapeHtml(t.phone||'')}</td><td>${escapeHtml(t.status||t.type||'')}</td><td>${escapeHtml(t.created_at||t.timestamp||'')}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      return html;
+    }
+
+    function escapeHtml(s){ if(s===null||s===undefined) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function showLocal(){
+      const shopsEl = document.getElementById('shopsArea');
+      const tokensEl = document.getElementById('tokensArea');
+      const users = JSON.parse(localStorage.getItem('rationUsers')||'[]');
+      const tokens = JSON.parse(localStorage.getItem('tokens')||'[]');
+
+      // Show users as shops-like listing (useful to inspect)
+      if(users.length===0){
+        shopsEl.innerHTML = '<div style="color:#666">No users in localStorage (rationUsers)</div>';
+      } else {
+        shopsEl.innerHTML = '<pre>'+JSON.stringify(users,null,2)+'</pre>';
+      }
+
+      if(tokens.length===0){
+        tokensEl.innerHTML = '<div style="color:#666">No tokens in localStorage (tokens)</div>';
+      } else {
+        tokensEl.innerHTML = '<pre>'+JSON.stringify(tokens,null,2)+'</pre>';
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', ()=>loadFromApi());
+    document.getElementById('localBtn').addEventListener('click', ()=>showLocal());
+
+    // Try API on load, otherwise show local store
+    (async ()=>{
+      await loadFromApi();
+    })();
+  </script>
+</body>
+</html>
